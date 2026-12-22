@@ -52,6 +52,29 @@ def get_users() -> list[User]:
     print(users)
     return users
 
+def get_post(post_id: int) -> Post:
+    conn = connect()
+
+    cursor = conn.execute("""
+        SELECT 
+            p.*, 
+            u.username AS username 
+        FROM 
+            posts AS p
+        JOIN
+            users AS u
+                ON p.author = u.id
+        
+        WHERE 
+            p.id=? 
+    """, (post_id,))
+
+    asd = cursor.fetchone()
+
+    return Post(**dict(asd))
+
+
 if __name__ == "__main__":
     a = get_posts()
     get_users()
+    print(get_post(2))
