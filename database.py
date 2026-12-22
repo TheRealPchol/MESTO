@@ -1,3 +1,4 @@
+from os import curdir
 import sqlite3
 import json
 from config import *
@@ -70,11 +71,35 @@ def get_post(post_id: int) -> Post:
     """, (post_id,))
 
     asd = cursor.fetchone()
-
+    conn.close()
+    
     return Post(**dict(asd))
 
+def get_user_posts(user_id: int) -> list[Post]:
+    conn = connect()
+
+    cursor = conn.execute("""
+        SELECT 
+            p.*, 
+            u.username
+        FROM 
+            posts AS p
+        JOIN
+            users AS u ON p.author = u.id
+        WHERE u.id=?
+        ORDER BY create_datetime DESC
+    """, (user_id,))
+    
+    
+    b = cursor.fetchall()
+    
+    conn.close()
+    
+    return [Post(**dict(a)) for a in b]
 
 if __name__ == "__main__":
     a = get_posts()
     get_users()
     print(get_post(2))
+
+    print("\n".join([str(p) for p in get_user_posts(4)]))
